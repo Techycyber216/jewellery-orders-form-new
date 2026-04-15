@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jewellery Order Form</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:#B8860B;--gold-light:#F5E6C3;--gold-mid:#D4A017;
+    --dark:#1a1612;--dark2:#2c2620;--dark3:#3d3530;
+    --surface:#f9f6f0;--surface2:#f2ede3;
+    --border:#e0d5c1;--border2:#c8bda5;
+    --text:#1a1612;--text2:#5c5248;--text3:#8a7d6e;
+    --danger:#c0392b;--success:#1e6b3c;--success-bg:#e8f5ee;
+    --radius:10px;--radius-sm:6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);min-height:100vh;}
+
+  .setup-bar{display:none!important;}
+  .setup-bar strong{font-weight:600;}
+  .setup-bar input{font-family:'DM Sans',sans-serif;font-size:13px;padding:6px 10px;border:1px solid #ffc107;border-radius:6px;flex:1;min-width:200px;max-width:440px;background:#fff;color:var(--dark);}
+  .setup-bar input:focus{outline:none;border-color:var(--gold);}
+  .btn-setup{font-family:'DM Sans',sans-serif;padding:6px 16px;font-size:13px;font-weight:600;background:#856404;color:#fff;border:none;border-radius:6px;cursor:pointer;}
+  .setup-saved{color:var(--success);font-weight:600;display:none;}
+
+  .site-header{background:var(--dark);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--gold);}
+  .logo{font-family:'DM Serif Display',serif;color:var(--gold-mid);font-size:22px;}
+  .logo span{color:#fff;font-size:13px;display:block;font-family:'DM Sans',sans-serif;font-weight:300;letter-spacing:.1em;text-transform:uppercase;}
+  .header-right{display:flex;align-items:center;gap:12px;}
+  .header-badge{background:var(--gold);color:var(--dark);font-size:13px;font-weight:600;padding:5px 16px;border-radius:20px;}
+  .sheets-dot{width:8px;height:8px;border-radius:50%;background:#555;}
+  .sheets-dot.on{background:#34a853;}
+  .sheets-status{font-size:12px;color:#aaa;display:flex;align-items:center;gap:5px;}
+
+  .tab-bar{background:var(--dark2);display:flex;gap:4px;padding:.75rem 2rem;border-bottom:1px solid var(--dark3);}
+  .tab-btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:7px 18px;border-radius:20px;border:1px solid transparent;cursor:pointer;color:var(--text3);background:transparent;transition:all .2s;}
+  .tab-btn:hover{color:var(--gold-light);}
+  .tab-btn.active{background:var(--gold);color:var(--dark);font-weight:600;}
+  .tab-count{background:rgba(255,255,255,.15);border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px;}
+  .tab-btn.active .tab-count{background:rgba(0,0,0,.2);}
+
+  .main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem;}
+  .panel{display:none;}.panel.active{display:block;}
+
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.25rem;}
+  .card-title{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--gold-light);display:flex;align-items:center;justify-content:space-between;}
+
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+  .grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+  .grid-3b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:0;}
+
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;}
+  .field input,.field select{font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);width:100%;transition:border-color .2s,box-shadow .2s;}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--gold-mid);box-shadow:0 0 0 3px rgba(184,134,11,.1);background:#fff;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:12px;}
+  .itbl{width:100%;border-collapse:collapse;font-size:13px;min-width:900px;}
+  .itbl th{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:8px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface2);}
+  .itbl td{padding:4px;border-bottom:1px solid var(--border);}
+  .itbl td input{font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 7px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);width:100%;}
+  .itbl td input:focus{outline:none;border-color:var(--gold-mid);background:#fff;}
+  .itbl tr:last-child td{border-bottom:none;}
+  .rnum{font-size:11px;color:var(--text3);text-align:center;width:28px;font-weight:500;}
+
+  .btn-add{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--gold);background:var(--gold-light);border:1px solid var(--gold-mid);border-radius:20px;padding:6px 16px;cursor:pointer;transition:all .2s;}
+  .btn-add:hover{background:var(--gold);color:var(--dark);}
+  .btn-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:3px 8px;border-radius:4px;font-family:'DM Sans',sans-serif;}
+  .btn-del:hover{color:var(--danger);background:#fdecea;}
+  .btn-sec{font-family:'DM Sans',sans-serif;padding:10px 22px;font-size:14px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:#fff;color:var(--text2);cursor:pointer;font-weight:500;}
+  .btn-sec:hover{border-color:var(--gold);color:var(--gold);}
+  .btn-pri{font-family:'DM Sans',sans-serif;padding:10px 28px;font-size:14px;border:none;border-radius:var(--radius-sm);background:var(--gold);color:var(--dark);cursor:pointer;font-weight:600;}
+  .btn-pri:hover{background:var(--gold-mid);}
+  .btn-pri:disabled{opacity:.6;cursor:not-allowed;}
+  .action-row{display:flex;gap:10px;justify-content:flex-end;margin-top:1rem;}
+
+  .banner{display:none;border-radius:var(--radius-sm);padding:12px 18px;font-size:14px;font-weight:500;text-align:center;margin-top:1rem;}
+  .banner.s{background:var(--success-bg);color:var(--success);border:1px solid #b2d8c2;}
+  .banner.e{background:#fdecea;color:var(--danger);border:1px solid #f5c6c6;}
+
+  .dia-entry{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:12px;position:relative;}
+  .dia-lbl{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;}
+  .dia-del{position:absolute;top:10px;right:12px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;font-family:'DM Sans',sans-serif;}
+  .dia-del:hover{color:var(--danger);}
+
+  .ocard{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+  .ocard:hover{border-color:var(--gold-mid);}
+  .ocard-id{font-family:'DM Serif Display',serif;font-size:16px;color:var(--gold);margin-bottom:3px;}
+  .ocard-info{font-size:12px;color:var(--text3);}
+  .empty{text-align:center;padding:3rem;color:var(--text3);font-size:15px;}
+
+  .vs-title{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin:1.25rem 0 .75rem;}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;background:var(--surface2);border-radius:var(--radius);padding:1.25rem;font-size:13px;margin-bottom:1rem;}
+  .lbl{color:var(--text3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:2px;}
+  .full{grid-column:1/-1;}
+  .vtbl{width:100%;border-collapse:collapse;font-size:12px;min-width:800px;}
+  .vtbl th{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:7px 10px;background:var(--surface2);border-bottom:1px solid var(--border);text-align:left;}
+  .vtbl td{padding:7px 10px;border-bottom:1px solid var(--border);}
+  .vtbl tr:last-child td{border-bottom:none;}
+
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,.2);border-top-color:var(--dark);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:6px;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+
+  .img-cell{width:70px;text-align:center;}
+  .img-upload-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px dashed var(--border2);border-radius:6px;cursor:pointer;color:var(--text3);font-size:18px;background:var(--surface);transition:all .2s;}
+  .img-upload-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-light);}
+  .img-thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:pointer;display:block;}
+  .img-thumb-wrap{position:relative;display:inline-block;}
+  .img-clear{position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;border:none;border-radius:50%;width:16px;height:16px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .img-lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:999;align-items:center;justify-content:center;}
+  .img-lightbox.open{display:flex;}
+  .img-lightbox img{max-width:90vw;max-height:88vh;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.6);}
+  .img-lightbox-close{position:absolute;top:20px;right:28px;color:#fff;font-size:30px;cursor:pointer;font-weight:300;line-height:1;}
+
+  @media(max-width:600px){
+    .grid-3,.grid-4,.grid-3b{grid-template-columns:1fr 1fr;}
+    .main,.site-header,.tab-bar{padding:.75rem 1rem;}
+    .setup-bar{flex-direction:column;align-items:flex-start;}
+    .info-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="setup-bar">
+  <strong>⚙ Connect Google Sheets:</strong>
+  <span>Paste your Apps Script Web App URL here:</span>
+  <input type="text" id="script-url-input" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+  <button class="btn-setup" onclick="saveUrl()">Connect</button>
+  <span class="setup-saved" id="setup-saved">✓ Connected to Google Sheets!</span>
+</div>
+
+<header class="site-header">
+  <div class="logo">◈ Jewellery Orders <span>Order Management System</span></div>
+  <div class="header-right">
+    <div class="sheets-status">
+      <div class="sheets-dot" id="sheets-dot"></div>
+      <span id="sheets-txt">Sheets not connected</span>
+    </div>
+    <div class="header-badge" id="hbadge">Order #P001</div>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('new',this)">New Order</button>
+  <button class="tab-btn" onclick="switchTab('saved',this)">Saved Orders <span class="tab-count" id="sc">0</span></button>
+</div>
+
+<div class="main">
+
+  <div class="panel active" id="panel-new">
+    <div class="card">
+      <div class="card-title">Order & Customer Info</div>
+      <div class="grid-3">
+        <div class="field"><label>Order Number</label><input type="text" id="f-oid" placeholder="e.g. P001" oninput="updateBadge(this.value)"></div>
+        <div class="field"><label>Date</label><input type="date" id="f-date"></div>
+        <div class="field"><label>Delivery Date (DD)</label><input type="date" id="f-dd"></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Customer Name</label><input type="text" id="f-name" placeholder="Full name"></div>
+        <div class="field"><label>Contact No.</label><input type="text" id="f-contact" placeholder="Mobile number"></div>
+        <div class="field"><label>Address</label><input type="text" id="f-addr" placeholder="Full address"></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Sales Person</label><select id="f-sales"><option value="">— Select —</option><option>Amit Sir</option><option>Ajay</option><option>Chandni</option><option>Hema</option><option>Himani</option><option>Jasbir</option><option>Jatin</option><option>Komal</option><option>Manju</option><option>Mehak</option><option>Neha</option><option>Paras</option><option>Pawan</option><option>Piyush</option><option>Poonam</option><option>Raghav</option><option>Rajesh</option><option>Ramnaresh</option><option>Ratna</option><option>Rimpy</option><option>Rohit</option><option>Sandeep</option><option>Satish</option><option>Simran</option><option>Sonia</option><option>Vikas Sir</option><option>Vijay</option></select></div>
+        <div class="field"><label>Branch</label><select id="f-branch"><option value="">— Select —</option><option>KD</option><option>PD</option></select></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Gold Rate</label><input type="text" id="f-gr" placeholder="₹ per gram"></div>
+        <div class="field"><label>Advance Amount</label><input type="text" id="f-adv" placeholder="₹"></div>
+        <div class="field"><label>T&amp;C</label><input type="text" id="f-tnc" placeholder="Terms &amp; conditions"></div>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;">Order Form Image</label>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap;">
+          <input type="file" accept="image/*,.pdf" style="display:none" id="order-img-input" onchange="handleOrderImg(event)">
+          <button type="button" class="img-upload-btn" style="width:auto;height:auto;padding:8px 16px;font-size:13px;display:inline-flex;align-items:center;gap:6px;border-radius:var(--radius-sm);cursor:pointer;" onclick="document.getElementById('order-img-input').click()">
+            📎 Upload Order Image
+          </button>
+          <span id="order-img-name" style="font-size:12px;color:var(--text3);"></span>
+          <div id="order-img-preview" style="display:none;">
+            <div class="img-thumb-wrap">
+              <img id="order-img-thumb" class="img-thumb" style="width:80px;height:80px;" src="" onclick="openLightbox(this.src)">
+              <button class="img-clear" onclick="clearOrderImg()">×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Item Details <button class="btn-add" onclick="addItem()">+ Add Item</button></div>
+      <div class="table-wrap">
+        <table class="itbl">
+          <thead><tr>
+            <th>#</th><th>Item Name</th><th>KT</th><th>Gold WT</th><th>DIA WT</th>
+            <th>Size</th><th>Length</th><th>Width</th><th>Range</th><th>Remark</th><th>Polish</th><th>Order Doc/Item</th><th></th>
+          </tr></thead>
+          <tbody id="ibody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Diamond Details <button class="btn-add" onclick="addDia()">+ Add Diamond Entry</button></div>
+      <div id="dwrap"></div>
+      <div id="dempty" style="color:var(--text3);font-size:13px;text-align:center;padding:1rem 0;">No diamond entries yet. Click "+ Add Diamond Entry" above.</div>
+    </div>
+
+    <div class="banner s" id="sban"></div>
+    <div class="banner e" id="eban"></div>
+
+    <div class="action-row">
+      <button class="btn-sec" onclick="resetAll()">Clear Form</button>
+      <button class="btn-pri" id="sbtn" onclick="saveOrder()">Save &amp; Sync to Google Sheets →</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-saved">
+    <div class="card">
+      <div class="card-title">All Saved Orders</div>
+      <div id="slist"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="img-lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="img-lightbox-close" onclick="closeLightbox()">×</span>
+  <img id="lightbox-img" src="" alt="Item Image">
+</div>
+
+<script>
+var orders=[], oc=1, irc=0, drc=0;
+var SURL = 'https://script.google.com/macros/s/AKfycbznKZQtg3jtOixgCBsQW9qhxsyO8FtJ8gNcRLEicmtdFMMjXVNgagMftJVONnFsZlOPJA/exec';
+
+function initSetup(){
+  document.getElementById('sheets-dot').classList.add('on');
+  document.getElementById('sheets-txt').textContent='Sheets connected';
+}
+
+function saveUrl(){
+  var u=document.getElementById('script-url-input').value.trim();
+  if(!u||!u.includes('script.google.com')){alert('Please paste a valid Google Apps Script URL.');return;}
+  SURL=u; localStorage.setItem('jwl_script_url',u);
+  document.getElementById('setup-saved').style.display='inline';
+  document.getElementById('sheets-dot').classList.add('on');
+  document.getElementById('sheets-txt').textContent='Sheets connected';
+}
+
+function pad(n){return 'P'+String(n).padStart(3,'0');}
+function updateBadge(v){document.getElementById('hbadge').textContent='Order #'+(v||pad(oc));}
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='saved')renderSaved();
+}
+
+var ITEM_OPTIONS = ['GC - GOLD CHAIN','GEC - GOLD EAR CHAIN','GRG - GOLD RING GENTS','GRL - GOLD RING LADIES','GB1 - GOLD BANGLE 1','GB2 - GOLD BANGLE 2','GB4 - GOLD BANGLE 4','GB6 - GOLD BANGLE 6','GSS - GOLD SET (WITH EARINGS)','GSS1 - GOLD SET (WITHOUT EARINGS)','GMS - GOLD MANGAL SUTR','GST - GOLD STUD','GMSC - GOLD MANGAL SUTR CHAIN','GHS - GOLD HAAR SET','GHS1 - GOLD HAAR SET (WITHOUT EARINGS)','GPL - GOLD PAYAL','GNP - GOLD NOSE PIN','GPS - GOLD PANDENT SET','GP - GOLD PANDENT','G BAND - GOLD BAND','G PASSA - GOLD PASSA','G TIKKA - GOLD TIKKA','G HAIR PIN - GOLD HAIR PIN','G CHHATAR - GOLD CHHATAR','G KUNDA - GOLD KUNDA','G COIN - GOLD COIN','G NATH - GOLD NATH','G KANTHI - GOLD KANTHI','DC - DIAMOND CHAIN','DEC - DIAMOND EAR CHAIN','DRG - DIAMOND RING GENTS','DRL - DIAMOND RING LADIES','DB1 - DIAMOND BANGLE 1','DB2 - DIAMOND BANGLE 2','DB4 - DIAMOND BANGLE 4','DB6 - DIAMOND BANGLE 6','DSS - DIAMOND SET (WITH EARINGS)','DSS1 - DIAMOND SET (WITHOUT EARINGS)','DMS - DIAMOND MANGAL SUTR','DST - DIAMOND STUD','DHS - DIAMOND HAAR SET','DHS1 - DIAMOND HAAR SET (WITHOUT EARINGS)','DPL - DIAMOND PAYAL','DNP - DIAMOND NOSE PIN','DPS - DIAMOND PANDENT SET','DP - DIAMOND PANDENT','D BAND - DIAMOND BAND','D PASSA - DIAMOND PASSA','D TIKKA - DIAMOND TIKKA','D HAIR PIN - DIAMOND HAIR PIN','D KANTHI - DIAMOND KANTHI','PC - POLKI CHAIN','PEC - POLKI EAR CHAIN','PRG - POLKI RING GENTS','PRL - POLKI RING LADIES','PB1 - POLKI BANGLE 1','PB2 - POLKI BANGLE 2','PB4 - POLKI BANGLE 4','PB6 - POLKI BANGLE 6','PSS - POLKI SET (WITH EARINGS)','PSS1 - POLKI SET (WITHOUT EARINGS)','PMS - POLKI MANGAL SUTR','PST - POLKI STUD','PHS - POLKI HAAR SET','PHS1 - POLKI HAAR SET (WITHOUT EARINGS)','PPL - POLKI PAYAL','PNP - POLKI NOSE PIN','PPS - POLKI PANDENT SET','PP - POLKI PANDENT','P BAND - POLKI BAND','P PASSA - POLKI PASSA','P TIKKA - POLKI TIKKA','P HAIR PIN - POLKI HAIR PIN','P KANTHI - POLKI KANTHI','PTC - PLATINUM CHAIN','PTEC - PLATINUM EAR CHAIN','PTRG - PLATINUM RING GENTS','PTRL - PLATINUM RING LADIES','PTB1 - PLATINUM BANGLE 1','PTB2 - PLATINUM BANGLE 2','PTB4 - PLATINUM BANGLE 4','PTB6 - PLATINUM BANGLE 6','PTSS - PLATINUM SET (WITH EARINGS)','PTSS1 - PLATINUM SET (WITHOUT EARINGS)','PTMS - PLATINUM MANGAL SUTR','PTST - PLATINUM STUD','PTHS - PLATINUM HAAR SET','PTHS1 - PLATINUM HAAR SET (WITHOUT EARINGS)','PTPL - PLATINUM PAYAL','PTNP - PLATINUM NOSE PIN','PTPS - PLATINUM PANDENT SET','PTP - PLATINUM PANDENT','PT BAND - PLATINUM BAND','PT PASSA - PLATINUM PASSA','PT TIKKA - PLATINUM TIKKA','PT HAIR PIN - PLATINUM HAIR PIN','PT CHHATAR - PLATINUM CHHATAR','PT KUNDA - PLATINUM KUNDA','PT COIN - PLATINUM COIN','PT NATH - PLATINUM NATH','PT MSC - PLATINUM MANGAL SUTR CHAIN','PT KANTHI - PLATINUM KANTHI'];
+
+function addItem(d){
+  irc++;var id=irc;
+  var tb=document.getElementById('ibody');
+  var tr=document.createElement('tr'); tr.id='ir-'+id;
+  var phs=['g','ct','','mm','mm','₹','Note'];
+  var keys=['gw','dw','sz','ln','wd','rg','rm'];
+
+  var itemSel='<select style="font-family:\'DM Sans\',sans-serif;font-size:12px;padding:6px 7px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);width:100%;min-width:180px;">'+
+    '<option value="">— Select Item —</option>'+
+    ITEM_OPTIONS.map(function(o){return '<option'+(d&&d.item===o?' selected':'')+'>'+o+'</option>';}).join('')+
+  '</select>';
+
+  var ktSel='<select style="font-family:\'DM Sans\',sans-serif;font-size:12px;padding:6px 7px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);width:100%;min-width:60px;">'+
+    '<option value="">—</option>'+
+    ['14','18','22','24'].map(function(v){return '<option'+(d&&d.kt===v?' selected':'')+'>'+v+'</option>';}).join('')+
+  '</select>';
+
+  var plSel='<select style="font-family:\'DM Sans\',sans-serif;font-size:12px;padding:6px 7px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);width:100%;min-width:80px;">'+
+    '<option value="">—</option>'+
+    ['Yellow','Rose','White'].map(function(v){return '<option'+(d&&d.pl===v?' selected':'')+'>'+v+'</option>';}).join('')+
+  '</select>';
+
+  var imgHtml = d && d.img
+    ? '<div class="img-thumb-wrap"><img class="img-thumb" src="'+d.img+'" onclick="openLightbox(this.src)"><button class="img-clear" onclick="clearImg('+id+')">×</button></div>'
+    : '<label class="img-upload-btn" title="Upload doc/image" onclick="triggerImgUpload('+id+')">📎<input type="file" accept="image/*,.pdf" style="display:none" onchange="handleImg(event,'+id+')" id="img-input-'+id+'"></label>';
+
+  tr.innerHTML='<td class="rnum"></td><td>'+itemSel+'</td><td>'+ktSel+'</td>'+keys.map(function(k,i){
+    return '<td><input type="text" placeholder="'+phs[i]+'" value="'+(d&&d[k]?d[k]:'')+'"></td>';
+  }).join('')+'<td>'+plSel+'</td><td class="img-cell" id="img-cell-'+id+'">'+imgHtml+'</td><td><button class="btn-del" onclick="delItem('+id+')">✕</button></td>';
+  tb.appendChild(tr); renumI();
+}
+function delItem(id){var r=document.getElementById('ir-'+id);if(r)r.remove();renumI();}
+function renumI(){document.querySelectorAll('#ibody tr').forEach(function(r,i){r.querySelector('.rnum').textContent=i+1;});}
+
+function triggerImgUpload(id){document.getElementById('img-input-'+id).click();}
+function handleImg(event,id){
+  var file=event.target.files[0]; if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var cell=document.getElementById('img-cell-'+id);
+    cell.innerHTML='<div class="img-thumb-wrap"><img class="img-thumb" src="'+e.target.result+'" onclick="openLightbox(this.src)"><button class="img-clear" onclick="clearImg('+id+')">×</button></div>';
+  };
+  reader.readAsDataURL(file);
+}
+function clearImg(id){
+  var cell=document.getElementById('img-cell-'+id);
+  cell.innerHTML='<label class="img-upload-btn" title="Upload image" onclick="triggerImgUpload('+id+')">📎<input type="file" accept="image/*" style="display:none" onchange="handleImg(event,'+id+')" id="img-input-'+id+'"></label>';
+}
+function openLightbox(src){document.getElementById('lightbox-img').src=src;document.getElementById('lightbox').classList.add('open');}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+
+function handleOrderImg(event){
+  var file=event.target.files[0]; if(!file)return;
+  document.getElementById('order-img-name').textContent=file.name;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    document.getElementById('order-img-thumb').src=e.target.result;
+    document.getElementById('order-img-preview').style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+function clearOrderImg(){
+  document.getElementById('order-img-thumb').src='';
+  document.getElementById('order-img-preview').style.display='none';
+  document.getElementById('order-img-name').textContent='';
+  document.getElementById('order-img-input').value='';
+}
+
+function addDia(d){
+  drc++;var id=drc;
+  document.getElementById('dempty').style.display='none';
+  var wrap=document.getElementById('dwrap');
+  var div=document.createElement('div'); div.className='dia-entry'; div.id='dr-'+id;
+  function fld(lbl,ph,key){return '<div class="field"><label>'+lbl+'</label><input type="text" placeholder="'+ph+'" value="'+(d&&d[key]?d[key]:'')+'"></div>';}
+  div.innerHTML='<div class="dia-lbl">Diamond Entry #<span class="dn"></span></div>'+
+    '<button class="dia-del" onclick="delDia('+id+')">✕</button>'+
+    '<div class="grid-4">'+fld('O.N','Order No.','on')+fld('Item','Item name','item')+fld('KT','18kt','kt')+fld('Net Weight','g','nw')+'</div>'+
+    '<div class="grid-4">'+fld('Polish','','pl')+fld('Size','','sz')+fld('Width','mm','wd')+fld('Length','mm','ln')+'</div>'+
+    '<div class="grid-3b">'+fld('DIA WT','carats','dw')+fld('DIA Rate','₹','dr')+fld('Total Range','₹','tr')+'</div>';
+  wrap.appendChild(div); renumD();
+}
+function delDia(id){var r=document.getElementById('dr-'+id);if(r)r.remove();renumD();if(!document.querySelectorAll('#dwrap .dia-entry').length)document.getElementById('dempty').style.display='block';}
+function renumD(){document.querySelectorAll('#dwrap .dia-entry').forEach(function(el,i){el.querySelector('.dn').textContent=i+1;});}
+
+function getItems(){
+  return Array.from(document.querySelectorAll('#ibody tr')).map(function(r){
+    var sels=r.querySelectorAll('select');
+    var ins=r.querySelectorAll('input[type=text]');
+    var imgEl=r.querySelector('.img-thumb');
+    // sels[0]=item, sels[1]=kt, sels[2]=polish
+    // ins order: gw,dw,sz,ln,wd,rg,rm
+    return{item:sels[0]?sels[0].value:'',kt:sels[1]?sels[1].value:'',gw:ins[0]?ins[0].value:'',dw:ins[1]?ins[1].value:'',sz:ins[2]?ins[2].value:'',ln:ins[3]?ins[3].value:'',wd:ins[4]?ins[4].value:'',rg:ins[5]?ins[5].value:'',rm:ins[6]?ins[6].value:'',pl:sels[2]?sels[2].value:'',img:imgEl?imgEl.src:''};
+  });
+}
+function getDias(){
+  return Array.from(document.querySelectorAll('#dwrap .dia-entry')).map(function(el){
+    var ins=el.querySelectorAll('input[type=text]');
+    return{on:ins[0]?ins[0].value:'',item:ins[1]?ins[1].value:'',kt:ins[2]?ins[2].value:'',nw:ins[3]?ins[3].value:'',pl:ins[4]?ins[4].value:'',sz:ins[5]?ins[5].value:'',wd:ins[6]?ins[6].value:'',ln:ins[7]?ins[7].value:'',dw:ins[8]?ins[8].value:'',dr:ins[9]?ins[9].value:'',tr:ins[10]?ins[10].value:''};
+  });
+}
+
+function g(id){return document.getElementById(id).value;}
+function sv(id,v){document.getElementById(id).value=v||'';}
+
+function showBanner(type,msg){
+  var s=document.getElementById('sban'),e=document.getElementById('eban');
+  s.style.display='none';e.style.display='none';
+  if(type==='s'){s.textContent=msg;s.style.display='block';setTimeout(function(){s.style.display='none';},5000);}
+  else{e.textContent=msg;e.style.display='block';setTimeout(function(){e.style.display='none';},7000);}
+}
+
+function saveOrder(){
+  var orderImg=document.getElementById('order-img-thumb').src||'';
+  var order={id:g('f-oid')||pad(oc),date:g('f-date'),dd:g('f-dd'),name:g('f-name'),contact:g('f-contact'),addr:g('f-addr'),sales:g('f-sales'),branch:g('f-branch'),gr:g('f-gr'),adv:g('f-adv'),tnc:g('f-tnc'),orderImg:orderImg,items:getItems(),diamonds:getDias()};
+  orders.push(order); oc++;
+  document.getElementById('sc').textContent=orders.length;
+
+  if(!SURL){
+    showBanner('s','✓ Order saved locally. Connect Google Sheets in the yellow bar above to auto-sync.');
+    resetAll(); return;
+  }
+
+
+  var btn=document.getElementById('sbtn');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Saving to Sheets...';
+
+  var payload = JSON.parse(JSON.stringify(order));
+
+  fetch(SURL, {
+    method:'POST',
+    mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  })
+  .then(function(){
+    btn.disabled=false; btn.innerHTML='Save &amp; Sync to Google Sheets →';
+    showBanner('s','✓ Order '+order.id+' saved and synced to Google Sheets!');
+    resetAll();
+  })
+  .catch(function(){
+    btn.disabled=false; btn.innerHTML='Save &amp; Sync to Google Sheets →';
+    showBanner('e','⚠ Saved locally. Could not reach Google Sheets. Check your URL and try again.');
+    resetAll();
+  });
+}
+
+function resetAll(){
+  ['f-oid','f-date','f-dd','f-name','f-contact','f-addr','f-gr','f-adv','f-tnc','f-branch'].forEach(function(id){sv(id,'');});
+  document.getElementById('f-sales').value='';
+  document.getElementById('ibody').innerHTML='';
+  document.getElementById('dwrap').innerHTML='';
+  document.getElementById('dempty').style.display='block';
+  clearOrderImg();
+  irc=0;drc=0;
+  sv('f-oid',pad(oc)); updateBadge(pad(oc));
+  addItem();
+}
+
+function renderSaved(){
+  var list=document.getElementById('slist');
+  if(!orders.length){list.innerHTML='<div class="empty">No orders saved yet.</div>';return;}
+  list.innerHTML=orders.map(function(o,i){
+    return '<div class="ocard"><div>'+
+      '<div class="ocard-id">'+o.id+' — '+(o.name||'Unnamed')+'</div>'+
+      '<div class="ocard-info">'+(o.date||'No date')+' · '+o.items.length+' item(s) · '+o.diamonds.length+' diamond entry(s) · Sales: '+(o.sales||'—')+'</div>'+
+      '</div><div style="display:flex;gap:8px;">'+
+      '<button class="btn-sec" style="font-size:12px;padding:6px 14px;" onclick="printOrder('+i+')">Print</button>'+
+      '<button class="btn-sec" style="font-size:12px;padding:6px 14px;" onclick="viewOrder('+i+')">View</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function viewOrder(i){
+  var o=orders[i];
+  var irows=o.items.map(function(it,j){return '<tr><td>'+(j+1)+'</td>'+[it.item,it.kt,it.gw,it.dw,it.sz,it.pl,it.ln,it.wd,it.rg,it.rm].map(function(v){return '<td>'+(v||'—')+'</td>';}).join('')+'<td>'+(it.img?'<img src="'+it.img+'" style="width:48px;height:48px;object-fit:cover;border-radius:5px;border:1px solid #e0d5c1;cursor:pointer;" onclick="openLightbox(this.src)">':'—')+'</td></tr>';}).join('');
+  var dblocks=o.diamonds.map(function(d,j){
+    var pairs=[['O.N',d.on],['Item',d.item],['KT',d.kt],['Net Weight',d.nw],['Polish',d.pl],['Size',d.sz],['Width',d.wd],['Length',d.ln],['DIA WT',d.dw],['DIA Rate',d.dr],['Total Range',d.tr]];
+    return '<div class="dia-entry"><div class="dia-lbl">Diamond Entry #'+(j+1)+'</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:13px;">'+
+      pairs.map(function(p){return '<div><span class="lbl">'+p[0]+'</span>'+(p[1]||'—')+'</div>';}).join('')+'</div></div>';
+  }).join('');
+  document.getElementById('slist').innerHTML=
+    '<button class="btn-sec" style="margin-bottom:1.25rem;" onclick="renderSaved()">← Back</button>'+
+    '<div class="vs-title">Order Info</div>'+
+    '<div class="info-grid">'+
+      '<div><span class="lbl">Order ID</span><span style="font-family:DM Serif Display,serif;font-size:18px;color:var(--gold);">'+o.id+'</span></div>'+
+      '<div><span class="lbl">Date</span>'+(o.date||'—')+'</div>'+
+      '<div><span class="lbl">Delivery Date</span>'+(o.dd||'—')+'</div>'+
+      '<div><span class="lbl">Customer</span>'+(o.name||'—')+'</div>'+
+      '<div><span class="lbl">Contact No.</span>'+(o.contact||'—')+'</div>'+
+      '<div><span class="lbl">Sales Person</span>'+(o.sales||'—')+'</div>'+
+      '<div><span class="lbl">Branch</span>'+(o.branch||'—')+'</div>'+
+      '<div><span class="lbl">Advance</span>'+(o.adv||'—')+'</div>'+
+      '<div class="full"><span class="lbl">Address</span>'+(o.addr||'—')+'</div>'+
+      '<div><span class="lbl">Gold Rate</span>'+(o.gr||'—')+'</div>'+
+      '<div><span class="lbl">T&C</span>'+(o.tnc||'—')+'</div>'+
+      '<div class="full" style="margin-top:8px;"><span class="lbl">Order Form Image</span>'+(o.orderImg?'<br><img src="'+o.orderImg+'" style="margin-top:6px;width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid #e0d5c1;cursor:pointer;" onclick="openLightbox(this.src)">':'—')+'</div>'+
+    '</div>'+
+    '<div class="vs-title">Items ('+o.items.length+')</div>'+
+    '<div style="overflow-x:auto;margin-bottom:1rem;"><table class="vtbl"><thead><tr>'+
+    ['#','Item','KT','Gold WT','DIA WT','Size','Polish','Length','Width','Range','Remark','Image'].map(function(h){return '<th>'+h+'</th>';}).join('')+
+    '</tr></thead><tbody>'+irows+'</tbody></table></div>'+
+    '<div class="vs-title">Diamond Details ('+o.diamonds.length+')</div>'+(dblocks||'<div style="color:var(--text3);font-size:13px;padding:.5rem 0;">No diamond entries.</div>');
+}
+
+function printOrder(i){
+  var o=orders[i];
+  var irows=o.items.map(function(it,j){return '<tr><td>'+(j+1)+'</td>'+[it.item,it.kt,it.gw,it.dw,it.sz,it.pl,it.ln,it.wd,it.rg,it.rm].map(function(v){return '<td>'+(v||'')+'</td>';}).join('')+'<td>'+(it.img?'<img src="'+it.img+'" style="width:48px;height:48px;object-fit:cover;border-radius:4px;">':'')+'</td></tr>';}).join('');
+  var drows=o.diamonds.map(function(d,j){return '<tr><td>'+(j+1)+'</td>'+[d.on,d.item,d.kt,d.nw,d.pl,d.sz,d.wd,d.ln,d.dw,d.dr,d.tr].map(function(v){return '<td>'+(v||'')+'</td>';}).join('')+'</tr>';}).join('');
+  var win=window.open('','_blank');
+  win.document.write('<!DOCTYPE html><html><head><title>Order '+o.id+'</title>'+
+    '<style>body{font-family:Georgia,serif;padding:2rem;color:#1a1612;}h1{font-size:22px;color:#B8860B;}'+
+    'table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:1.5rem;}'+
+    'th{background:#f2ede3;padding:6px 8px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5c5248;border-bottom:1px solid #c8bda5;}'+
+    'td{padding:6px 8px;border-bottom:1px solid #e0d5c1;}'+
+    '.info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;background:#f2ede3;padding:1rem;border-radius:8px;margin:1rem 0 1.5rem;font-size:13px;}'+
+    '.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#8a7d6e;display:block;margin-bottom:2px;}'+
+    'h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#B8860B;margin:1.25rem 0 .75rem;}'+
+    '@media print{button{display:none}}</style></head><body>'+
+    '<h1>◈ Order '+o.id+'</h1>'+
+    '<div class="info">'+
+    '<div><span class="lbl">Date</span>'+(o.date||'—')+'</div><div><span class="lbl">Delivery</span>'+(o.dd||'—')+'</div><div><span class="lbl">Sales</span>'+(o.sales||'—')+'</div>'+
+    '<div><span class="lbl">Customer</span>'+(o.name||'—')+'</div><div><span class="lbl">Gold Rate</span>'+(o.gr||'—')+'</div><div><span class="lbl">Advance</span>'+(o.adv||'—')+'</div>'+
+    '<div style="grid-column:1/-1"><span class="lbl">Address</span>'+(o.addr||'—')+'</div>'+
+    '<div style="grid-column:1/-1"><span class="lbl">T&C</span>'+(o.tnc||'—')+'</div>'+
+    '<div style="grid-column:1/-1"><span class="lbl">Order Form Image</span><br>'+(o.orderImg?'<img src="'+o.orderImg+'" style="margin-top:6px;width:120px;height:120px;object-fit:cover;border-radius:6px;">':'—')+'</div>'+
+    '</div>'+
+    '<h2>Items ('+o.items.length+')</h2>'+
+    '<table><thead><tr>'+['#','Item','KT','Gold WT','DIA WT','Size','Polish','Length','Width','Range','Remark','Image'].map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'+irows+'</tbody></table>'+
+    '<h2>Diamond Details ('+o.diamonds.length+')</h2>'+
+    '<table><thead><tr>'+['#','O.N','Item','KT','Net WT','Polish','Size','Width','Length','DIA WT','DIA Rate','Total Range'].map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'+drows+'</tbody></table>'+
+    '<button onclick="window.print()" style="background:#B8860B;color:#1a1612;border:none;padding:10px 24px;font-size:14px;border-radius:6px;cursor:pointer;font-weight:600;">🖨 Print / Save as PDF</button>'+
+    '</body></html>');
+  win.document.close();
+}
+
+var today=new Date().toISOString().split('T')[0];
+sv('f-date',today); sv('f-oid',pad(oc)); updateBadge(pad(oc));
+addItem(); initSetup();
+</script>
+</body>
+</html>
