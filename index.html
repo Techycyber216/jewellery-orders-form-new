@@ -376,22 +376,7 @@ function showBanner(type,msg){
 
 function saveOrder(){
   var orderImg=document.getElementById('order-img-thumb').src||'';
-  var order={id:g('f-oid')||pad(oc),date:g('f-date'),dd:g('f-dd'),name:g('f-name'),contact:g('f-contact'),addr:g('f-addr'),sales:g('f-sales'),branch:g('f-branch')var order = {
-  id: document.getElementById('f-oid').value || pad(oc),
-  date: document.getElementById('f-date').value,
-  dd: document.getElementById('f-dd').value,
-  name: document.getElementById('f-name').value,
-  contact: document.getElementById('f-contact').value.trim(),
-  addr: document.getElementById('f-addr').value,
-  sales: document.getElementById('f-sales').value,
-  branch: document.getElementById('f-branch').value,
-  gr: document.getElementById('f-gr').value,
-  adv: document.getElementById('f-adv').value,
-  tnc: document.getElementById('f-tnc').value,
-  orderImg: orderImg,
-  items: getItems(),
-  diamonds: getDias()
-};,gr:g('f-gr'),adv:g('f-adv'),tnc:g('f-tnc'),orderImg:orderImg,items:getItems(),diamonds:getDias()};
+  var order={id:g('f-oid')||pad(oc),date:g('f-date'),dd:g('f-dd'),name:g('f-name'),contact:g('f-contact'),addr:g('f-addr'),sales:g('f-sales'),branch:g('f-branch'),gr:g('f-gr'),adv:g('f-adv'),tnc:g('f-tnc'),orderImg:orderImg,items:getItems(),diamonds:getDias()};
   orders.push(order); oc++;
   document.getElementById('sc').textContent=orders.length;
 
